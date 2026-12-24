@@ -1,0 +1,61 @@
+
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.destos.ares"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = "28.2.13676358"
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        // Launcher uygulamasından (com.destos.ares) ayrı bir uygulama olması için farklı kimlik.
+        applicationId = "com.destos.ares.ofis"
+        minSdk = 26
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    // Sabit imza: her derlemede aynı anahtar kullanılır, böylece uygulama
+    // verileri (indirilen yerel model dahil) silinmeden güncellenebilir.
+    signingConfigs {
+        ofis {
+            storeFile = file("ares-ofis.keystore")
+            storePassword = "aresofis2026"
+            keyAlias = "ares"
+            keyPassword = "aresofis2026"
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.ofis
+            // R8 kod küçültme KAPALI. llama_flutter_android'in native kodu Kotlin sınıf ve
+            // işlev adlarını adıyla arar; küçültücü bunları yeniden adlandırınca model
+            // yüklenirken NoSuchMethodError ile uygulama çöküyordu.
+            minifyEnabled = false
+            shrinkResources = false
+            proguardFiles "proguard-rules.pro"
+        }
+    }
+}
+
+dependencies {
+    implementation "com.tom-roush:pdfbox-android:2.0.27.0"
+}
+
+flutter {
+    source = "../.."
+}
